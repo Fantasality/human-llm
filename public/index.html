@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>🎛 人肉大模型 · 总机</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">🎛 人肉大模型 <span class="sub">· 总机</span></div>
+  <span id="conn-light" class="light green" title="事件流已连接"></span>
+  <span id="pending-pill" class="pill idle">空闲</span>
+  <div class="seg">
+    <button id="mode-manual" class="seg-btn active">人工接答</button>
+    <button id="mode-auto" class="seg-btn" title="需要先在右侧配置并启用上游">自动托管</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="bell" class="icon-btn" title="新单提示音开关">🔔</button>
+</header>
+
+<main>
+  <section id="feed">
+    <div id="cards"></div>
+    <div id="empty-hint">等待来电… 外部客户端请求 /v1/chat/completions 后，工单会出现在这里。</div>
+    <div id="dock">
+      <textarea id="reply-box" rows="3" placeholder="输入你的回复…（Ctrl+Enter 发送回 API）"></textarea>
+      <div class="dock-btns">
+        <span id="dock-target" class="hint">未选中工单</span>
+        <button id="btn-delegate" class="ghost">转上游代答 🤖</button>
+        <button id="btn-skip" class="ghost">跳过 ⏭</button>
+        <button id="btn-send" class="primary">发送回 API ↩</button>
+      </div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <button id="side-toggle" title="折叠/展开侧栏">⟩</button>
+    <div id="side-body">
+      <fieldset>
+        <legend>上游接入</legend>
+        <label>Base URL
+          <input id="up-base" type="text" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
+        </label>
+        <label>API Key
+          <input id="up-key" type="password" autocomplete="off" placeholder="sk-…">
+        </label>
+        <label>模型
+          <input id="up-model" type="text" list="model-list" autocomplete="off" spellcheck="false" placeholder="gpt-4o / deepseek-chat …">
+          <datalist id="model-list"></datalist>
+        </label>
+        <div class="btn-row">
+          <button id="btn-up-test" class="ghost">测试并拉取模型</button>
+          <button id="btn-up-save" class="ghost">保存配置</button>
+        </div>
+        <button id="btn-up-toggle" class="primary wide">启用上游</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>安全</legend>
+        <label>访问密钥
+          <input id="access-key" type="password" autocomplete="off" placeholder="留空提交 = 清除">
+        </label>
+        <div class="hint">非空时所有 /v1 调用须携带该密钥（Authorization: Bearer 或 x-api-key）。<b>穿透暴露公网前务必设置！</b></div>
+        <label>接答超时（秒）
+          <input id="timeout-sec" type="number" min="10" max="3600">
+        </label>
+        <button id="btn-sec-save" class="ghost wide">保存安全设置</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>快速自测</legend>
+        <div class="cmd-head">curl</div>
+        <pre id="cmd-curl" class="cmd"></pre>
+        <button class="copy ghost" data-target="cmd-curl">复制 curl</button>
+        <div class="cmd-head">PowerShell</div>
+        <pre id="cmd-ps" class="cmd"></pre>
+        <button class="copy ghost" data-target="cmd-ps">复制 PowerShell</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>内网穿透速查</legend>
+        <details>
+          <summary>让公网调用你的总机（点开）</summary>
+          <div class="cmd-head">① cloudflared 快速隧道（免注册，得临时 https 域名）</div>
+          <pre class="cmd">cloudflared tunnel --url http://localhost:8787</pre>
+          <button class="copy ghost" data-cmd="cloudflared tunnel --url http://localhost:8787">复制</button>
+          <div class="cmd-head">② ngrok（需注册 authtoken）</div>
+          <pre class="cmd">ngrok http 8787</pre>
+          <button class="copy ghost" data-cmd="ngrok http 8787">复制</button>
+          <div class="hint">⚠️ 暴露公网前务必先设置访问密钥！Tailscale / frp / 自建 VPS 等方案见项目根目录 <b>TUNNEL.md</b> 完整教程。</div>
+        </details>
+      </fieldset>
+    </div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+<script src="/app.js"></script>
+</body>
+</html>
